@@ -1,0 +1,33 @@
+name: Publish ChartX SDK
+on:
+  workflow_dispatch:
+    inputs:
+      registry:
+        type: choice
+        required: true
+        options: [pypi, npm]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.registry }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sha256sum -c SHA256SUMS
+      - if: inputs.registry == 'pypi'
+        run: mkdir dist && cp chartx_analytics-0.3.0-py3-none-any.whl dist/
+      - if: inputs.registry == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+      - if: inputs.registry == 'npm'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - if: inputs.registry == 'npm'
+        run: npm publish ./chartx-analytics-0.3.0.tgz --access public
