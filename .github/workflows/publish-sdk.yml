@@ -30,4 +30,4 @@ jobs:
         with:
           node-version: '24'
       - if: inputs.registry == 'npm'
-        run: npm publish ./chartx-analytics-0.3.0.tgz --access public
+        run: npm publish ./chartx-analytics-0.3.1.tgz --access public
