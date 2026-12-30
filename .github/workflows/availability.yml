@@ -1,0 +1,17 @@
+name: ChartX public availability
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check public health and account freshness without a key
+        run: |
+          set -eu
+          base=https://chartx.live/developers/analytics
+          curl --max-time 15 -fsS -A ChartX-Release-Verification "$base/health" | jq -e '.ok == true'
+          curl --max-time 15 -fsS -A ChartX-Release-Verification "$base/uptime" | jq -e '.latest == 1 and (now - 60 * .last < 180)'
